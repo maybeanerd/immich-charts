@@ -52,6 +52,7 @@ Common customizations based on your deployment needs:
 - **Storage Configuration**:
   - **Storage Classes** - Override default StorageClass if needed (`persistence.*.storageClass`, `postgresql.primary.persistence.storageClass`)
   - **Storage Sizes** - Adjust volume sizes based on your needs (`persistence.*.size`)
+  - **Server Cache** - `/cache` is mounted from `persistence.server-cache` (`emptyDir` by default; set a `persistentVolumeClaim` if you want to retain the cache across pod restarts)
 - **Database Storage Type** - Optimize for SSD storage (`immich.database.storageType: ssd`)
 - **Ingress** - Optionally enable ingress for web access (`ingress.server.enabled: true`). Disabled by default - access via port-forward or LoadBalancer service
 - **HTTPRoute** - Optionally enable route for web access (`route.main.enabled: true`). Disabled by default - access via port-forward or LoadBalancer service
@@ -70,6 +71,7 @@ Common customizations based on your deployment needs:
 
 - **Application Configuration** - Manage Immich settings via config file (`immich.configuration`)
 - **Monitoring** - Enable Prometheus metrics (`immich.monitoring.enabled`)
+- **Helmet Security Headers** - Enabled by default; disable if custom map styles or embedding require it (`immich.helmet.enabled: false`)
 - **GPU Acceleration** - Add GPU resources for ML (`controllers.machine-learning.resources.limits`)
 
 ### Configuration Examples
