@@ -3,6 +3,28 @@ templates:
   - templates/common.yaml
 
 tests:
+  - it: should pin the server image by digest
+    set:
+      postgresql.auth.password: test-password
+    documentSelector:
+      path: metadata.labels["app.kubernetes.io/controller"]
+      value: server
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: '^ghcr.io/immich-app/immich-server:.+@sha256:[a-f0-9]{64}$'
+
+  - it: should pin the machine learning image by digest
+    set:
+      postgresql.auth.password: test-password
+    documentSelector:
+      path: metadata.labels["app.kubernetes.io/controller"]
+      value: machine-learning
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: '^ghcr.io/immich-app/immich-machine-learning:.+@sha256:[a-f0-9]{64}$'
+
   - it: should configure the machine learning URLs env var
     set:
       postgresql.auth.password: test-password

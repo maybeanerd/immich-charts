@@ -157,8 +157,8 @@ controllers:
           - name: http
             containerPort: 3003
         image:
-          repository: ghcr.io/immich-app/immich-machine-learning
-          tag: {{ .Values.image.tag | quote }}
+          repository: {{ .Values.immich.machineLearning.image.repository }}
+          tag: {{ .Values.immich.machineLearning.image.tag | quote }}
           pullPolicy: IfNotPresent
         env:
           {{- include "immich.common.env" . | nindent 10 }}

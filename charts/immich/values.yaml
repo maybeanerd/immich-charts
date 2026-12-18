@@ -8,7 +8,7 @@
 # Users should not override this unless they know what they're doing
 image:
   repository: ghcr.io/immich-app/immich-server
-  tag: v4.0.0
+  tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
 
 immich:
   # configuration is immich-config.json converted to yaml
@@ -47,6 +47,9 @@ immich:
     # Enable or disable the ML service
     # Set to false to disable ML features (face detection, object recognition, etc.)
     enabled: true
+    image:
+      repository: ghcr.io/immich-app/immich-machine-learning
+      tag: v4.0.0@sha256:bf48002b2d1a0e0a63fd4c9d9f43e554fc92c3f488bcf11952f3efe33fb5ca87
 
   # Monitoring configuration
   # Enable to expose Prometheus metrics endpoints and create ServiceMonitor
@@ -174,7 +177,7 @@ postgresql:
     repository: immich-app/postgres
     # The -upgrade variant upgrades existing PostgreSQL 14-18 clusters to 19 in place on startup.
     # After upgrading, you may switch to 19-vectorchord1.5.0 and delete the archived *.bak folder.
-    tag: 19-vectorchord1.5.0-upgrade
+    tag: 19-vectorchord1.5.0-upgrade@sha256:7b4d976b9e08176b2f7263e3b22f1d0cb9407d71686bf1c58a79a1728156e26d
   auth:
     # Disable postgres superuser to prevent ArgoCD drift from random postgres-password
     # Init scripts run as 'immich' user which has sufficient privileges
