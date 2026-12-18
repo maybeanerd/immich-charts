@@ -218,6 +218,9 @@ postgresql:
       POSTGRES_DB: immich
       POSTGRESQL_STARTUP_TIMEOUT: "256"
     extraEnvVarsCM: immich-postgresql-env
+    # Avoid kubelet recursively rewriting PostgreSQL data directory permissions on pod starts
+    podSecurityContext:
+      fsGroupChangePolicy: OnRootMismatch
     customLivenessProbe:
       tcpSocket:
         port: tcp-postgresql
