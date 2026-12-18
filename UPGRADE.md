@@ -16,6 +16,17 @@ The detailed migration guide below will help ensure you don't miss any changes w
 
 ---
 
+## Version 1.0.1
+
+- **PostgreSQL data directory permissions**: The bundled PostgreSQL pod now uses `fsGroupChangePolicy: OnRootMismatch` so kubelet does not recursively make the PostgreSQL data directory group-writable on pod starts. This prevents PostgreSQL from failing to start with `data directory ... has invalid permissions`.
+
+If you already attempted the 1.0.0 upgrade and the PostgreSQL pod failed with that error, fix the existing volume once before upgrading to 1.0.1, for example from a temporary pod mounting the PVC as UID 1001:
+
+```sh
+chmod 700 /var/lib/postgresql/data
+chmod g-s /var/lib/postgresql/data
+```
+
 ## Version 1.0.0
 
 This is the first stable release of the chart. It bumps Immich to v4 and includes potentially breaking changes. Most are handled internally by the chart, but you should only upgrade after reading the release notes and migration guide and understanding the changes:
