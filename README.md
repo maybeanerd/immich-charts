@@ -96,9 +96,9 @@ helm install immich oci://ghcr.io/maybeanerd/immich-charts/immich \
 
 Controls how Immich application settings are managed:
 
-- **`{}` (empty object, recommended)** - Enables config file with Immich defaults. Best for GitOps/declarative deployments.
+- **`{}` (empty object, recommended)** - Mounts an empty config file. No settings are locked, so Immich defaults and any settings saved in the web UI apply.
 - **`null`** - No config file. All settings managed via Immich web GUI and stored in database.
-- **Custom values** - Provide specific settings that override Immich defaults. See [custom-config.yaml](charts/immich/examples/custom-config.yaml).
+- **Custom values** - Lock only the keys you specify; unset keys still fall back to web UI/database settings (v4 layered config). See [full-features.yaml](charts/immich/examples/full-features.yaml).
 
 For available settings, see the [Immich configuration documentation](https://immich.app/docs/install/config-file/).
 

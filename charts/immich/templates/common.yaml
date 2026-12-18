@@ -50,7 +50,7 @@ DB_PASSWORD:
 DB_PASSWORD: {{ $dbPassword | quote }}
 {{- end }}
 REDIS_HOSTNAME: {{ $valkeyHostname | quote }}
-IMMICH_MACHINE_LEARNING_URL: {{ $mlUrl | quote }}
+IMMICH_CONFIG_MACHINE_LEARNING_URLS: {{ $mlUrl | quote }}
 {{- end -}}
 
 {{- define "immich.hardcodedValues" -}}
@@ -107,6 +107,9 @@ controllers:
           {{- end }}
           {{- if not (eq (typeOf .Values.immich.configuration) "<nil>") }}
           IMMICH_CONFIG_FILE: /config/immich-config.yaml
+          {{- end }}
+          {{- if not .Values.immich.helmet.enabled }}
+          IMMICH_HELMET_FILE: "false"
           {{- end }}
         probes:
           liveness:

@@ -16,6 +16,23 @@ The detailed migration guide below will help ensure you don't miss any changes w
 
 ---
 
+## Version 0.15.0
+
+This update bumps Immich to v4 and includes potentially breaking changes. Most are handled internally by the chart, but you should only upgrade after reading the release notes and migration guide and understanding the changes:
+
+- [Release notes](https://github.com/immich-app/immich/releases/tag/v4.0.0)
+- [Migration guide](https://immich.app/blog/v4-migration)
+
+Notable chart changes:
+
+- **PostgreSQL 19**: The bundled PostgreSQL image now defaults to `19-vectorchord1.5.0-upgrade`, which upgrades existing PostgreSQL 14-18 clusters in place on startup. The chart also mounts the volume at `/var/lib/postgresql` and sets `postgresqlDataDir: /var/lib/postgresql/19/docker` to match the Immich image's upgrade layout; existing chart volumes are detected automatically. Back up your database before upgrading; the upgrade needs enough free space in the PVC for a second copy. Once finished, you may switch `postgresql.image.tag` to `19-vectorchord1.5.0` and remove the archived `*.bak` folder.
+- **Server cache**: `/cache` is now mounted in the server container via `persistence.server-cache` (`emptyDir` by default). Set it to a `persistentVolumeClaim` if you want to keep the cache across pod restarts.
+- **Layered system config**: keys set in `immich.configuration` now lock only those keys, and previously saved web UI settings apply to keys not set in the config file. Review your admin settings if you previously relied on defaults.
+- **Machine learning v2 models**: the ML container now defaults to the v2 model revision and downloads the new models on first start.
+- **Helmet enabled by default**: the server sends helmet headers unless disabled. Custom map style hosts or framing the web app may need helmet configuration; set `immich.helmet.enabled: false` to disable.
+
+Internal environment variables have been adjusted for Immich v4. If you overrode any of them in your values, review and update those overrides accordingly.
+
 ## Version 0.14.0
 
 This update bumps immich to v3. Although all breaking changes should™ be internal to this chart, if you have overriden values, or are relying on API compatability, check the changes to see if you need adjustments:

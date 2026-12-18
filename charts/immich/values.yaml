@@ -8,7 +8,7 @@
 # Users should not override this unless they know what they're doing
 image:
   repository: ghcr.io/immich-app/immich-server
-  tag: v3.4.3
+  tag: v4.0.0
 
 immich:
   # configuration is immich-config.json converted to yaml
@@ -16,9 +16,10 @@ immich:
   # This configuration is applied to the immich-config.yaml file
   # and mounted to both server and machine-learning containers
   #
-  # Set to {} (empty) to use Immich's internal defaults (default, recommended for GitOps).
-  # Set to null to manage configuration via the Immich web GUI.
-  # Set specific values to override defaults with declarative configuration (for GitOps).
+  # Immich v4 layers config: defaults < web UI/database < config file < IMMICH_CONFIG_* env vars.
+  # Set to {} (empty) to mount an empty config file (no settings locked; web UI/database settings apply).
+  # Set to null to omit the config file entirely (manage all settings via the Immich web GUI).
+  # Set specific values to lock those keys declaratively; unset keys still fall back to web UI/database settings.
   # Any Object { key: value } is merged with Immich's internal defaults.
   configuration: {}
   # Example chart-managed configuration, a more detailed example is in the full-features.yaml example:
@@ -51,6 +52,11 @@ immich:
   # Enable to expose Prometheus metrics endpoints and create ServiceMonitor
   monitoring:
     enabled: false
+
+  # Helmet security headers configuration
+  # Disable if custom map style hosts or embedding the web app require helmet headers to be off
+  helmet:
+    enabled: true
 
   # Database configuration
   database:
@@ -100,6 +106,18 @@ persistence:
       server:
         main:
           - path: /usr/src/app/external
+  server-cache:
+    # Ephemeral cache data (e.g. reverse geocoding), mounted at /cache in the server container.
+    # Uses emptyDir by default; switch to persistentVolumeClaim to keep the cache across pod restarts.
+    type: emptyDir
+    # type: persistentVolumeClaim
+    # storageClass: null
+    # accessMode: ReadWriteOnce
+    # size: 10Gi
+    advancedMounts:
+      server:
+        main:
+          - path: /cache
   machine-learning-cache:
     type: persistentVolumeClaim
     # Optional: Set type to emptyDir to stop caching between pod restarts
@@ -145,12 +163,17 @@ route:
 # When disabled, configure connection details in immich.database / immich.valkey above
 postgresql:
   enabled: true
+  # Match the Immich PostgreSQL image layout (volume at /var/lib/postgresql, PGDATA in
+  # /var/lib/postgresql/<major>/docker) so the -upgrade image can upgrade existing clusters.
+  postgresqlDataDir: /var/lib/postgresql/19/docker
   # Internal image configuration - managed by the chart
   # Users should not override this unless they know what they're doing
   image:
     registry: ghcr.io
     repository: immich-app/postgres
-    tag: 14-vectorchord0.3.0-pgvectors0.3.0
+    # The -upgrade variant upgrades existing PostgreSQL 14-18 clusters to 19 in place on startup.
+    # After upgrading, you may switch to 19-vectorchord1.5.0 and delete the archived *.bak folder.
+    tag: 19-vectorchord1.5.0-upgrade
   auth:
     # Disable postgres superuser to prevent ArgoCD drift from random postgres-password
     # Init scripts run as 'immich' user which has sufficient privileges
@@ -195,6 +218,7 @@ postgresql:
       failureThreshold: 256
     persistence:
       enabled: true
+      mountPath: /var/lib/postgresql
       accessMode: ReadWriteOnce
       size: 20Gi
       storageClass: null
@@ -219,7 +243,6 @@ postgresql:
         02-create-extensions.sql: |
           CREATE EXTENSION cube;
           CREATE EXTENSION earthdistance;
-          CREATE EXTENSION vectors;
     containerSecurityContext:
       readOnlyRootFilesystem: false
 
