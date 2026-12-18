@@ -116,6 +116,18 @@ immich:
 
 This automatically configures PostgreSQL environment variables for optimal performance. See [ssd-optimized.yaml](charts/immich/examples/ssd-optimized.yaml) for a complete example.
 
+### Bundled PostgreSQL Upgrade Image (`postgresql.image.tag`)
+
+The bundled PostgreSQL image defaults to `19-vectorchord1.5.0-upgrade`, which upgrades existing PostgreSQL 14–18 clusters in place on first start. Once the upgrade has completed and Immich is running normally, you may switch to the regular image:
+
+```yaml
+postgresql:
+  image:
+    tag: 19-vectorchord1.5.0
+```
+
+The regular image uses the same data path and starts against the upgraded cluster normally, without the upgrade image's startup warning. Do not switch before the initial upgrade has completed. After confirming everything works, you can optionally delete the archived old cluster at `/var/lib/postgresql/data.bak` inside the PostgreSQL container to reclaim space.
+
 ### External Services
 
 To use external/managed services instead of bundled ones:
