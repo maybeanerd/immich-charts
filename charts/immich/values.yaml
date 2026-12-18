@@ -165,6 +165,7 @@ postgresql:
   enabled: true
   # Match the Immich PostgreSQL image layout (volume at /var/lib/postgresql, PGDATA in
   # /var/lib/postgresql/<major>/docker) so the -upgrade image can upgrade existing clusters.
+  # When bumping the PostgreSQL image major, update the 19 here as well, or in-place upgrades will fail.
   postgresqlDataDir: /var/lib/postgresql/19/docker
   # Internal image configuration - managed by the chart
   # Users should not override this unless they know what they're doing
