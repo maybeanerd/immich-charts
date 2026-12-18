@@ -2,7 +2,7 @@
 
 This document provides migration guides for upgrading between versions of the Immich Helm chart.
 
-**Note:** This chart follows [Semantic Versioning](https://semver.org/). While in major version zero (0.x.x), minor version increments (0.x.0) may include breaking changes as per the [SemVer specification](https://semver.org/#spec-item-4): "Major version zero (0.y.z) is for initial development. Anything MAY change at any time."
+**Note:** This chart follows [Semantic Versioning](https://semver.org/). Breaking changes are released in major versions and documented below.
 
 ## Quick Reference
 
@@ -16,9 +16,9 @@ The detailed migration guide below will help ensure you don't miss any changes w
 
 ---
 
-## Version 0.15.0
+## Version 1.0.0
 
-This update bumps Immich to v4 and includes potentially breaking changes. Most are handled internally by the chart, but you should only upgrade after reading the release notes and migration guide and understanding the changes:
+This is the first stable release of the chart. It bumps Immich to v4 and includes potentially breaking changes. Most are handled internally by the chart, but you should only upgrade after reading the release notes and migration guide and understanding the changes:
 
 - [Release notes](https://github.com/immich-app/immich/releases/tag/v4.0.0)
 - [Migration guide](https://immich.app/blog/v4-migration)
@@ -32,6 +32,8 @@ Notable chart changes:
 - **Layered system config**: keys set in `immich.configuration` now lock only those keys, and previously saved web UI settings apply to keys not set in the config file. Review your admin settings if you previously relied on defaults.
 - **Machine learning v2 models**: the ML container now defaults to the v2 model revision and downloads the new models on first start.
 - **Helmet enabled by default**: the server sends helmet headers unless disabled. Custom map style hosts or framing the web app may need helmet configuration; set `immich.helmet.enabled: false` to disable.
+- **Common library v5**: the bundled `bjw-s` common library is updated to 5.4.0, which requires Kubernetes 1.31+ and Helm 3.18+. By default it creates an unprivileged ServiceAccount and disables `automountServiceAccountToken`; the `rawResources` manifest format changed; the ServiceMonitor `jobLabel` default is now `app.kubernetes.io/name`; and strings containing `{{` are globally template-evaluated unless excluded. This chart excludes `immich.configuration`, `postgresql`, and `valkey` via `global.templateEvaluation.excludePaths` by default. If you override advanced common-library values, review and update those overrides accordingly.
+- **Image pinning**: the Immich server and machine-learning images are now pinned by digest, and the machine-learning image configuration lives under `immich.machineLearning.image` instead of sharing `image.tag`. If you overrode these internal image settings, update your overrides.
 
 Internal environment variables have been adjusted for Immich v4. If you overrode any of them in your values, review and update those overrides accordingly.
 

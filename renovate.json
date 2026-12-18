@@ -6,9 +6,13 @@
   "dependencyDashboardApproval": false,
   "packageRules": [
     {
-      "description": "Pin digests for Helm values container images",
+      "description": "Pin digests for Immich container images",
       "matchManagers": [
         "helm-values"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/immich-app/immich-machine-learning"
       ],
       "pinDigests": true
     },

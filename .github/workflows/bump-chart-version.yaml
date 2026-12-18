@@ -9,8 +9,9 @@ on:
 
 jobs:
   check-and-bump:
-    # Renovate doesn't auto-bump the chart version for Docker image/digest updates in values.yaml.
-    # Run on any values.yaml change and skip if Chart.yaml was already bumped in the same commit.
+    # Only run on Immich image updates (the grouped Renovate PR is titled "update immich")
+    # Renovate doesn't auto-bump chart version for Docker image updates in values.yaml
+    if: contains(github.event.head_commit.message, 'update immich') || contains(github.event.head_commit.message, 'update ghcr.io/immich-app/immich')
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -10,6 +10,14 @@ image:
   repository: ghcr.io/immich-app/immich-server
   tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
 
+# Do not evaluate Helm templates in literal Immich config strings or dependency charts
+global:
+  templateEvaluation:
+    excludePaths:
+      - [immich, configuration]
+      - [postgresql]
+      - [valkey]
+
 immich:
   # configuration is immich-config.json converted to yaml
   # ref: https://immich.app/docs/install/config-file/
@@ -177,7 +185,7 @@ postgresql:
     repository: immich-app/postgres
     # The -upgrade variant upgrades existing PostgreSQL 14-18 clusters to 19 in place on startup.
     # After upgrading, you may switch to 19-vectorchord1.5.0 and delete the archived *.bak folder.
-    tag: 19-vectorchord1.5.0-upgrade@sha256:7b4d976b9e08176b2f7263e3b22f1d0cb9407d71686bf1c58a79a1728156e26d
+    tag: 19-vectorchord1.5.0-upgrade
   auth:
     # Disable postgres superuser to prevent ArgoCD drift from random postgres-password
     # Init scripts run as 'immich' user which has sufficient privileges

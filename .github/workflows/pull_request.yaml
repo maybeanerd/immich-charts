@@ -100,14 +100,24 @@ jobs:
             touch main/charts/immich/build/manifest-${{ matrix.example }}.yaml
           fi
 
-      - name: Create diff comment
-        uses: int128/diff-action@4829f22189ff4c107f497424c0eb2778f6a167c3 # v1.59.0
+      - name: Compute diff
+        id: diff
+        uses: int128/diff-action@aa894cae567a18b54a7c920fb17773db2c58f355 # v2.44.0
         with:
           base: main/charts/immich/build
           head: charts/immich/build
+
+      - name: Create diff comment
+        if: ${{ !github.event.pull_request.head.repo.fork }}
+        uses: int128/comment-action@f48c228ccb7b328203774301f738243579d65e9c # v1.81.0
+        with:
+          update-if-exists: replace
           update-if-exists-key: ${{ github.workflow }}/${{ github.job }}/example-${{ matrix.example }}
-          comment-header: '## 📋 Example: `${{ matrix.example }}.yaml`'
-          comment-footer: |
+          post: |
+            ## 📋 Example: `${{ matrix.example }}.yaml`
+
+            ${{ steps.diff.outputs.comment-body || 'No diff' }}
+
             <details>
             <summary>📖 About this diff</summary>
 
