@@ -6,6 +6,25 @@
   "dependencyDashboardApproval": false,
   "packageRules": [
     {
+      "description": "Pin digests for Immich container images",
+      "matchManagers": [
+        "helm-values"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/immich-app/immich-machine-learning"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "Keep Immich server and machine learning images in sync",
+      "groupName": "immich",
+      "matchPackageNames": [
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/immich-app/immich-machine-learning"
+      ]
+    },
+    {
       "description": "Immich releases are stable since v2.0",
       "automerge": true,
       "matchUpdateTypes": [

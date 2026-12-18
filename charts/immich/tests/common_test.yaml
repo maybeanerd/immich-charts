@@ -1,0 +1,113 @@
+suite: test immich server container configuration
+templates:
+  - templates/common.yaml
+  - templates/immich-config.yaml
+
+tests:
+  - it: should pin the server image by digest
+    template: templates/common.yaml
+    set:
+      postgresql.auth.password: test-password
+    documentSelector:
+      path: metadata.labels["app.kubernetes.io/controller"]
+      value: server
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: '^ghcr.io/immich-app/immich-server:.+@sha256:[a-f0-9]{64}$'
+
+  - it: should pin the machine learning image by digest
+    template: templates/common.yaml
+    set:
+      postgresql.auth.password: test-password
+    documentSelector:
+      path: metadata.labels["app.kubernetes.io/controller"]
+      value: machine-learning
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: '^ghcr.io/immich-app/immich-machine-learning:.+@sha256:[a-f0-9]{64}$'
+
+  - it: should preserve literal template strings in immich.configuration
+    set:
+      postgresql.auth.password: test-password
+      immich.configuration:
+        storageTemplate:
+          enabled: true
+          template: '{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}'
+    asserts:
+      - isKind:
+          of: Deployment
+        template: templates/common.yaml
+        documentSelector:
+          path: metadata.labels["app.kubernetes.io/controller"]
+          value: server
+      - matchRegex:
+          path: data["immich-config.yaml"]
+          pattern: 'template: ''\{\{y\}\}/\{\{y\}\}-\{\{MM\}\}-\{\{dd\}\}/\{\{filename\}\}'''
+        template: templates/immich-config.yaml
+
+  - it: should configure the machine learning URLs env var
+    template: templates/common.yaml
+    set:
+      postgresql.auth.password: test-password
+    documentSelector:
+      path: metadata.labels["app.kubernetes.io/controller"]
+      value: server
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
+            value: http://RELEASE-NAME-machine-learning:3003
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: IMMICH_MACHINE_LEARNING_URL
+
+  - it: should mount the server cache directory
+    template: templates/common.yaml
+    set:
+      postgresql.auth.password: test-password
+    documentSelector:
+      path: metadata.labels["app.kubernetes.io/controller"]
+      value: server
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            mountPath: /cache
+            name: server-cache
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: server-cache
+            emptyDir: {}
+
+  - it: should use helmet headers by default
+    template: templates/common.yaml
+    set:
+      postgresql.auth.password: test-password
+    documentSelector:
+      path: metadata.labels["app.kubernetes.io/controller"]
+      value: server
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: IMMICH_HELMET_FILE
+
+  - it: should allow disabling helmet headers
+    template: templates/common.yaml
+    set:
+      postgresql.auth.password: test-password
+      immich.helmet.enabled: false
+    documentSelector:
+      path: metadata.labels["app.kubernetes.io/controller"]
+      value: server
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: IMMICH_HELMET_FILE
+            value: "false"

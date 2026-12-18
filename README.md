@@ -1,20 +1,12 @@
-# Disclaimer
-
-This is a fork from the [official immich-charts](https://github.com/immich-app/immich-charts) repo. The aim is to provide a better developer experience, more granular releases (including all immich versions), and a more comprehensive chart (including database, e.g.)
-
-It was created based on the discussions in the following issue: https://github.com/immich-app/immich-charts/issues/68#issuecomment-2291250875
-
-THIS IS A WIP.
-
-Do not use this in production. It's a true [zero-ver](https://semver.org/#spec-item-4), which means every other release might include breaking changes.
-
-Feel free to play around with it. Please try and test it. Breaking changes will be marked in release notes, so please keep an eye out for them when updating version.
-
 # Immich Helm Chart
 
 Installs [Immich](https://github.com/immich-app/immich), a self-hosted photo and video backup solution, on Kubernetes.
 
-This chart leverages the [bjw-s common-library](https://github.com/bjw-s-labs/helm-charts/tree/common-4.3.0/charts/library/common) to make configuration as easy as possible while providing enterprise-grade flexibility.
+This is a community-maintained fork of the [official immich-charts](https://github.com/immich-app/immich-charts) repo. The aim is to provide a better developer experience, more granular releases (including all Immich versions), and a more comprehensive chart (including bundled database, etc.). It was created based on the discussions in the following issue: https://github.com/immich-app/immich-charts/issues/68#issuecomment-2291250875
+
+Chart versions follow [Semantic Versioning](https://semver.org/). Breaking changes are documented in [UPGRADE.md](UPGRADE.md).
+
+This chart leverages the [bjw-s common-library](https://github.com/bjw-s-labs/helm-charts/tree/common-5.4.0/charts/library/common) to make configuration as easy as possible while providing enterprise-grade flexibility.
 
 ## Installation
 
@@ -52,9 +44,10 @@ Common customizations based on your deployment needs:
 - **Storage Configuration**:
   - **Storage Classes** - Override default StorageClass if needed (`persistence.*.storageClass`, `postgresql.primary.persistence.storageClass`)
   - **Storage Sizes** - Adjust volume sizes based on your needs (`persistence.*.size`)
+  - **Server Cache** - `/cache` is mounted from `persistence.server-cache` (`emptyDir` by default; set a `persistentVolumeClaim` if you want to retain the cache across pod restarts)
 - **Database Storage Type** - Optimize for SSD storage (`immich.database.storageType: ssd`)
 - **Ingress** - Optionally enable ingress for web access (`ingress.server.enabled: true`). Disabled by default - access via port-forward or LoadBalancer service
-- **HTTPRoute** - Optionally enable route for web access (`route.main.enabled: true`). Disabled by default - access via port-forward or LoadBalancer service
+- **HTTPRoute** - Optionally enable route for web access (`route.server.enabled: true`). Disabled by default - access via port-forward or LoadBalancer service
 
 #### Resource Management
 
@@ -70,6 +63,7 @@ Common customizations based on your deployment needs:
 
 - **Application Configuration** - Manage Immich settings via config file (`immich.configuration`)
 - **Monitoring** - Enable Prometheus metrics (`immich.monitoring.enabled`)
+- **Helmet Security Headers** - Enabled by default; disable if custom map styles or embedding require it (`immich.helmet.enabled: false`)
 - **GPU Acceleration** - Add GPU resources for ML (`controllers.machine-learning.resources.limits`)
 
 ### Configuration Examples
@@ -96,9 +90,9 @@ helm install immich oci://ghcr.io/maybeanerd/immich-charts/immich \
 
 Controls how Immich application settings are managed:
 
-- **`{}` (empty object, recommended)** - Enables config file with Immich defaults. Best for GitOps/declarative deployments.
+- **`{}` (empty object, recommended)** - Mounts an empty config file. No settings are locked, so Immich defaults and any settings saved in the web UI apply.
 - **`null`** - No config file. All settings managed via Immich web GUI and stored in database.
-- **Custom values** - Provide specific settings that override Immich defaults. See [custom-config.yaml](charts/immich/examples/custom-config.yaml).
+- **Custom values** - Lock only the keys you specify; unset keys still fall back to web UI/database settings (v4 layered config). See [full-features.yaml](charts/immich/examples/full-features.yaml).
 
 For available settings, see the [Immich configuration documentation](https://immich.app/docs/install/config-file/).
 
@@ -112,7 +106,19 @@ immich:
     storageType: ssd # or 'hdd' (default)
 ```
 
-This automatically configures PostgreSQL environment variables for optimal performance. See [ssd-optimized.yaml](charts/immich/examples/ssd-optimized.yaml) for a complete example.
+This automatically configures PostgreSQL environment variables for optimal performance. See [full-features.yaml](charts/immich/examples/full-features.yaml) for an example using SSD optimization.
+
+### Bundled PostgreSQL Upgrade Image (`postgresql.image.tag`)
+
+The bundled PostgreSQL image defaults to `19-vectorchord1.5.0-upgrade`, which upgrades existing PostgreSQL 14–18 clusters in place on first start. Once the upgrade has completed and Immich is running normally, you may switch to the regular image:
+
+```yaml
+postgresql:
+  image:
+    tag: 19-vectorchord1.5.0
+```
+
+The regular image uses the same data path and starts against the upgraded cluster normally, without the upgrade image's startup warning. Do not switch before the initial upgrade has completed. After confirming everything works, you can optionally delete the archived old cluster at `/var/lib/postgresql/data.bak` inside the PostgreSQL container to reclaim space.
 
 ### External Services
 
@@ -121,11 +127,11 @@ To use external/managed services instead of bundled ones:
 1. Disable the bundled service: `postgresql.enabled: false` and/or `valkey.enabled: false`
 2. Configure connection details under `immich.database.*` or `immich.valkey.*`
 
-See [external-services.yaml](charts/immich/examples/external-services.yaml) for a complete example.
+See [minimal-external.yaml](charts/immich/examples/minimal-external.yaml) for a complete example.
 
 ## Advanced Configuration
 
-This chart is built on the [bjw-s common library](https://github.com/bjw-s-labs/helm-charts/tree/common-4.3.0/charts/library/common), which provides extensive Kubernetes configuration options:
+This chart is built on the [bjw-s common library](https://github.com/bjw-s-labs/helm-charts/tree/common-5.4.0/charts/library/common), which provides extensive Kubernetes configuration options:
 
 - Pod annotations and labels
 - Node affinity and tolerations
@@ -134,7 +140,7 @@ This chart is built on the [bjw-s common library](https://github.com/bjw-s-labs/
 - Sidecars
 - And much more
 
-For advanced configuration patterns, refer to the [common library documentation](https://github.com/bjw-s-labs/helm-charts/blob/common-4.3.0/charts/library/common/values.yaml).
+For advanced configuration patterns, refer to the [common library documentation](https://github.com/bjw-s-labs/helm-charts/blob/common-5.4.0/charts/library/common/values.yaml).
 
 ### Chart Architecture
 
@@ -180,7 +186,7 @@ ingress:
 
 ```yaml
 route:
-  main:
+  server:
     enabled: true
     kind: HTTPRoute
     parentRefs:
