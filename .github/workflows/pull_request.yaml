@@ -102,7 +102,7 @@ jobs:
 
       - name: Compute diff
         id: diff
-        uses: int128/diff-action@aa894cae567a18b54a7c920fb17773db2c58f355 # v2.44.0
+        uses: int128/diff-action@7fbbf09b6d80a50ba592ea396105a57febccb18d # v2.46.0
         with:
           base: main/charts/immich/build
           head: charts/immich/build
